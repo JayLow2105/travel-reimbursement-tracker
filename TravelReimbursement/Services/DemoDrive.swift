@@ -5,7 +5,7 @@
 //  DEBUG builds only: plays a pretend drive so the app can be shown without
 //  actually driving. It asks Apple Maps for a real driving route, then sends
 //  GPS points along it to LocationTracker, the same way the phone's GPS would.
-//  The drive runs 10x faster than real time so the miles add up quickly.
+//  The drive runs 15x faster than real time so the miles add up quickly.
 //
 
 #if DEBUG
@@ -14,14 +14,14 @@ import MapKit
 final class DemoDrive {
 
     /// How much faster than real time the demo runs.
-    static let speedUp: Double = 10
+    static let speedUp: Double = 15
     /// Pretend driving speed: 25 m/s is about 56 mph.
     private let metersPerSecond: Double = 25
     /// Real seconds between GPS points.
     private let tickInterval: TimeInterval = 0.5
 
-    /// Fountain Valley (Brookhurst St) to Irvine Spectrum Center, about 12 miles.
-    private let startPoint = CLLocationCoordinate2D(latitude: 33.7095, longitude: -117.9545)
+    /// Cal State Fullerton to Irvine Spectrum Center, about 21 miles.
+    private let startPoint = CLLocationCoordinate2D(latitude: 33.8823, longitude: -117.8851)
     private let destination = CLLocationCoordinate2D(latitude: 33.6496, longitude: -117.7434)
 
     /// Called with each new pretend GPS reading.
@@ -59,8 +59,8 @@ final class DemoDrive {
             } else {
                 // No internet: drive a rough straight-line route instead.
                 self.drive(along: [self.startPoint,
-                                   CLLocationCoordinate2D(latitude: 33.6950, longitude: -117.8900),
-                                   CLLocationCoordinate2D(latitude: 33.6700, longitude: -117.8200),
+                                   CLLocationCoordinate2D(latitude: 33.8000, longitude: -117.8700),
+                                   CLLocationCoordinate2D(latitude: 33.7200, longitude: -117.8000),
                                    self.destination])
             }
         }
@@ -100,7 +100,7 @@ final class DemoDrive {
     }
 
     private func sendLocation() {
-        // Timestamps run 10x fast too, so the speed looks like normal driving.
+        // Timestamps run fast too, so the speed looks like normal driving.
         let pretendTime = startTime.addingTimeInterval(Date().timeIntervalSince(startTime) * Self.speedUp)
         let location = CLLocation(coordinate: coordinate(atDistance: metersDriven),
                                   altitude: 0,

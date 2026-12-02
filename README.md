@@ -47,7 +47,7 @@ Built **programmatically with UIKit** (no storyboard), with Auto Layout, UIStack
 
 ### Demo Drive (for presentations)
 
-When you run the app from Xcode, the Home screen has a **Demo Drive (Simulated GPS)** button. It plays a drive along real roads, from Fountain Valley to Irvine Spectrum (about 12 miles). It runs at 10× speed and needs no location permission or Simulator settings. Its pretend GPS points go through the same distance counting as a real trip. When the screen says "Arrived", or any time before, tap **Stop Trip**, enter a purpose and save. The button is left out of Release builds (`#if DEBUG`), so real employees never see it.
+When you run the app from Xcode, the Home screen has a **Demo Drive (Simulated GPS)** button. It plays a drive along real roads, from Cal State Fullerton to Irvine Spectrum (about 21 miles). It runs at 15× speed, so the drive takes about 1½ minutes, and needs no location permission or Simulator settings. Its pretend GPS points go through the same distance counting as a real trip. When the screen says "Arrived", or any time before, tap **Stop Trip**, enter a purpose and save. The button is left out of Release builds (`#if DEBUG`), so real employees never see it.
 
 ### Testing real GPS tracking in the Simulator
 
