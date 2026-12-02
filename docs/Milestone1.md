@@ -6,56 +6,60 @@
 
 ## Project Description
 
-Mileage Pay helps employees get paid back for driving their own car for work. For each business trip, the employee records where they went, and the app works out the distance driven. In Milestone 3 that distance will come from the phone's GPS. The app then combines the distance with the vehicle's fuel economy (MPG) and the gas price to calculate the reimbursement: `(miles ÷ MPG) × gas price`. Employees can see all their trips, check how much money they are still owed, and submit pending trips for reimbursement. It replaces paper mileage logs and guesswork, so employees are paid back fairly and accurately for the gas they spend on company business.
+Mileage Pay pays employees back for the gas they use when they drive their own car for work. Before leaving, the employee opens the app and taps **Start Trip**. While they drive, the app uses the phone's GPS (Core Location) to record the route and add up the miles, even when the phone is locked. When they arrive they tap **Stop Trip**. The app then asks what the trip was for and calculates how much the company owes them: `(miles ÷ vehicle MPG) × gas price per gallon`. Employees can see each trip's route on a map, check how much they are still owed, and submit trips for reimbursement. This replaces paper mileage logs and guesswork, so employees are paid back fairly and accurately for company driving.
 
 ## Implementation Approach
 
-All screens are built **programmatically with UIKit** (Option B). There is no storyboard; the window and `UINavigationController` are created in `SceneDelegate`. Every screen uses **Auto Layout** with anchors and the safe area, and **UIStackView** is used to arrange forms, rows, and cards. Trips are hard-coded sample data kept in memory (`TripStore`).
+All screens are built **programmatically with UIKit** (Option B). There is no storyboard; the window and `UINavigationController` are created in `SceneDelegate`. Every screen uses **Auto Layout** with anchors and the safe area, and **UIStackView** is used to arrange forms, rows, and cards. `LocationTracker` wraps `CLLocationManager`: it filters out imprecise GPS readings and parked-car drift, then adds up the distance between points. Routes are drawn with **MapKit**. Trips are saved to a JSON file on the phone (`TripStore`), and the gas price and MPG settings are kept in `UserDefaults`.
 
 ## Screen List
 
 | # | Screen | Purpose |
 |---|--------|---------|
-| 1 | `HomeViewController` | Entry point. Shows a summary: amount still owed, number of trips, total miles, and total reimbursement. Buttons start a new trip or open the trip list. |
-| 2 | `TripListViewController` | `UITableView` of all trips with a custom cell (purpose, route, date, miles, amount, status badge). A segmented control filters by status (All / Pending / Submitted / Paid). The **+** button adds a trip, and tapping a row opens its details. |
-| 3 | `TripDetailViewController` | Shows one trip: amount, status, route, date, the step-by-step reimbursement calculation, and notes. A placeholder marks where the GPS route map will go. **Edit** opens the edit form, and **Submit for Reimbursement** marks a pending trip as submitted. |
-| 4 | `AddEditTripViewController` | Form for adding a new trip or editing an existing one: purpose, from/to, date picker, GPS switch (placeholder), distance, gas price, MPG slider, status, and notes. Shows a live reimbursement estimate while you type. |
+| 1 | `HomeViewController` | Entry point. A large **Start Trip** button, then a summary: amount still owed, number of trips, total miles, and total reimbursement. Links to My Trips and Settings. |
+| 2 | `TrackingViewController` | Trip in progress. A live map of the route, the miles driven, the elapsed time, and the pay so far. **Stop Trip** ends the recording; **Cancel** discards it. |
+| 3 | `TripFormViewController` | Shown after Stop. Shows the distance, time, start/end addresses and route. Asks **"What was this trip for?"** (required), takes optional notes, and shows the reimbursement calculation. Also used to edit the purpose and notes of a pending trip. |
+| 4 | `TripDetailViewController` | One saved trip: amount, purpose, status, route map, times, the step-by-step calculation, and notes. **Submit for Reimbursement** marks a pending trip as submitted. |
+| 5 | `TripListViewController` | `UITableView` of all trips with a custom cell. A segmented control filters by status (All / Pending / Submitted / Paid). Swipe to delete a pending trip. |
+| 6 | `SettingsViewController` | Gas price per gallon and vehicle MPG used for new trips. |
 
 ## Screen Navigation Diagram
 
 ```
-                    +------------------+
-                    |       Home       |
-                    +------------------+
-                      |              |
-     "View All Trips" |              | "Start New Trip"
-                      v              v
-         +-----------------+  "+"  +------------------+
-         |    Trip List    |------>|     Add Trip     |
-         +-----------------+       +------------------+
-                  |
-          tap row v
-         +-----------------+ "Edit" +------------------+
-         |   Trip Detail   |------->|    Edit Trip     |
-         +-----------------+        +------------------+
+                         +------------------+  gear  +------------+
+                         |       Home       |------->|  Settings  |
+                         +------------------+        +------------+
+                           |              |
+            "Start Trip"   |              |  "View All Trips"
+                           v              v
+              +------------------+     +-----------------+
+              | Trip in Progress |     |    My Trips     |
+              +------------------+     +-----------------+
+                           |                    |
+             "Stop Trip"   v                    | tap row
+              +------------------+    "Save"    v
+              |  Trip Complete   |------->+-----------------+ "Edit" +-------------+
+              | (enter purpose)  |        |   Trip Detail   |------->|  Edit Trip  |
+              +------------------+        +-----------------+        +-------------+
 
-   (Add Trip and Edit Trip are the same screen: AddEditTripViewController)
+   (Trip Complete and Edit Trip are the same screen: TripFormViewController)
 ```
 
-All screens are pushed onto one `UINavigationController`, so the back button returns to the previous screen. Saving a trip on the Add/Edit screen goes back automatically.
+All screens are on one `UINavigationController`. While a trip is recording, or a recorded trip is not yet saved, the Back button is hidden so the trip can't be lost by accident: the employee must Stop, Save, Cancel or Discard. Saving a new trip opens its detail screen, with Home underneath.
 
 ## Screenshots
 
-_Add one screenshot of each screen from the iOS Simulator:_
+_Add one screenshot of each screen from the iOS Simulator (tap **Demo Drive** on Home to simulate driving):_
 
 1. Home
-2. Trip List
-3. Trip Detail
-4. Add Trip / Edit Trip
+2. Trip in Progress
+3. Trip Complete
+4. Trip Detail
+5. My Trips
+6. Settings
 
 ## Not Yet Implemented (planned for later milestones)
 
-- Real GPS distance tracking (Core Location) and a route map
-- Live gas prices
-- Saving trips permanently
+- Live gas prices from an online source (the gas price is set in Settings for now)
+- A manager view for approving trips and marking them paid
 - SwiftUI version of selected screens (Milestone 2)
