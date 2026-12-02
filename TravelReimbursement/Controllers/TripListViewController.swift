@@ -2,7 +2,7 @@
 //  TripListViewController.swift
 //  TravelReimbursement
 //
-//  Screen 2: list of trips in a UITableView, with a status filter on top.
+//  List of recorded trips in a UITableView, with a status filter on top.
 //
 
 import UIKit
@@ -31,9 +31,6 @@ final class TripListViewController: UIViewController {
         super.viewDidLoad()
         title = "My Trips"
         view.backgroundColor = Theme.Colors.background
-        navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .add,
-                                                            target: self,
-                                                            action: #selector(addTapped))
         setUpFilter()
         setUpTableView()
         setUpLayout()
@@ -61,7 +58,7 @@ final class TripListViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 88
 
-        emptyLabel.text = "No trips here yet.\nTap + to add one."
+        emptyLabel.text = "No trips here yet.\nTap Start Trip on the Home screen to record one."
         emptyLabel.font = Theme.Fonts.body
         emptyLabel.textColor = Theme.Colors.secondaryText
         emptyLabel.textAlignment = .center
@@ -97,10 +94,6 @@ final class TripListViewController: UIViewController {
     @objc private func filterChanged() {
         reloadTrips()
     }
-
-    @objc private func addTapped() {
-        navigationController?.pushViewController(AddEditTripViewController(), animated: true)
-    }
 }
 
 // MARK: - UITableViewDataSource
@@ -133,5 +126,18 @@ extension TripListViewController: UITableViewDelegate {
         tableView.deselectRow(at: indexPath, animated: true)
         let trip = visibleTrips[indexPath.row]
         navigationController?.pushViewController(TripDetailViewController(tripID: trip.id), animated: true)
+    }
+
+    /// Swipe left to delete a trip that hasn't been submitted yet.
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let trip = visibleTrips[indexPath.row]
+        guard trip.status == .pending else { return nil }
+        let delete = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, done in
+            TripStore.shared.delete(tripID: trip.id)
+            self?.reloadTrips()
+            done(true)
+        }
+        return UISwipeActionsConfiguration(actions: [delete])
     }
 }

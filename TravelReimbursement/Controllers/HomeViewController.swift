@@ -2,8 +2,8 @@
 //  HomeViewController.swift
 //  TravelReimbursement
 //
-//  Screen 1: entry point. Shows a summary of the employee's trips and
-//  buttons to start a new trip or see all trips.
+//  Entry point. "Start Trip" begins GPS tracking; below it is a summary
+//  of the employee's trips and how much they are still owed.
 //
 
 import UIKit
@@ -25,7 +25,9 @@ final class HomeViewController: UIViewController {
 
     private let settingsLabel = UILabel()
 
-    private let newTripButton = Theme.makePrimaryButton(title: "Start New Trip", systemImage: "plus.circle.fill")
+    private let startTripButton = Theme.makePrimaryButton(title: "Start Trip", systemImage: "location.fill")
+    /// Plays a pretend drive (DEBUG builds only).
+    private let demoButton = Theme.makeSecondaryButton(title: "Demo Drive (Simulated GPS)", systemImage: "play.circle.fill")
     private let viewTripsButton = Theme.makeSecondaryButton(title: "View All Trips", systemImage: "list.bullet")
 
     // MARK: - Lifecycle
@@ -37,8 +39,14 @@ final class HomeViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .always
         navigationItem.backButtonDisplayMode = .minimal
 
+        navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "gearshape"),
+                                                            style: .plain,
+                                                            target: self,
+                                                            action: #selector(settingsTapped))
+
         setUpLayout()
-        newTripButton.addTarget(self, action: #selector(newTripTapped), for: .touchUpInside)
+        startTripButton.addTarget(self, action: #selector(startTripTapped), for: .touchUpInside)
+        demoButton.addTarget(self, action: #selector(demoTapped), for: .touchUpInside)
         viewTripsButton.addTarget(self, action: #selector(viewTripsTapped), for: .touchUpInside)
     }
 
@@ -74,9 +82,9 @@ final class HomeViewController: UIViewController {
         ])
 
         // Welcome text
-        welcomeLabel.text = "Welcome back!"
+        welcomeLabel.text = "Ready to drive?"
         welcomeLabel.font = UIFont.preferredFont(forTextStyle: .title2)
-        subtitleLabel.text = "Track the miles you drive for work and get paid back for gas."
+        subtitleLabel.text = "Tap Start Trip before you leave. Your phone's GPS records the miles, and you get paid back for the gas."
         subtitleLabel.font = Theme.Fonts.body
         subtitleLabel.textColor = Theme.Colors.secondaryText
         subtitleLabel.numberOfLines = 0
@@ -85,6 +93,23 @@ final class HomeViewController: UIViewController {
         headerStack.axis = .vertical
         headerStack.spacing = 4
         contentStack.addArrangedSubview(headerStack)
+
+        // Main action: start recording a trip.
+        startTripButton.heightAnchor.constraint(equalToConstant: 64).isActive = true
+        startTripButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+            return attributes
+        }
+        contentStack.addArrangedSubview(startTripButton)
+        contentStack.setCustomSpacing(Theme.Spacing.large, after: startTripButton)
+
+        // Pretend drive for presenting the app; only in builds run from Xcode.
+        #if DEBUG
+        contentStack.setCustomSpacing(12, after: startTripButton)
+        contentStack.addArrangedSubview(demoButton)
+        contentStack.setCustomSpacing(Theme.Spacing.large, after: demoButton)
+        #endif
 
         // Summary cards: one wide card, then two small cards side by side, then one wide card.
         contentStack.addArrangedSubview(owedCard)
@@ -97,19 +122,14 @@ final class HomeViewController: UIViewController {
 
         contentStack.addArrangedSubview(totalCard)
 
-        // Current default gas price and MPG used for new trips.
+        // Current gas price and MPG used for new trips.
         settingsLabel.font = Theme.Fonts.caption
         settingsLabel.textColor = Theme.Colors.secondaryText
         settingsLabel.textAlignment = .center
         settingsLabel.numberOfLines = 0
         contentStack.addArrangedSubview(settingsLabel)
 
-        // Main actions
-        contentStack.setCustomSpacing(Theme.Spacing.large, after: settingsLabel)
-        let buttonStack = UIStackView(arrangedSubviews: [newTripButton, viewTripsButton])
-        buttonStack.axis = .vertical
-        buttonStack.spacing = 12
-        contentStack.addArrangedSubview(buttonStack)
+        contentStack.addArrangedSubview(viewTripsButton)
     }
 
     // MARK: - Data
@@ -120,13 +140,21 @@ final class HomeViewController: UIViewController {
         tripsCard.setValue("\(store.trips.count)")
         milesCard.setValue(Formatters.miles(store.totalMiles))
         totalCard.setValue(Formatters.currency(store.totalReimbursement), color: Theme.Colors.money)
-        settingsLabel.text = "Default gas price \(Formatters.currency(store.defaultGasPrice))/gal • Vehicle \(Int(store.defaultVehicleMPG)) MPG"
+        settingsLabel.text = "Gas \(Formatters.currency(store.defaultGasPrice))/gal • Vehicle \(Formatters.number(store.defaultVehicleMPG)) MPG"
     }
 
     // MARK: - Navigation
 
-    @objc private func newTripTapped() {
-        navigationController?.pushViewController(AddEditTripViewController(), animated: true)
+    @objc private func startTripTapped() {
+        navigationController?.pushViewController(TrackingViewController(), animated: true)
+    }
+
+    @objc private func demoTapped() {
+        navigationController?.pushViewController(TrackingViewController(demo: true), animated: true)
+    }
+
+    @objc private func settingsTapped() {
+        navigationController?.pushViewController(SettingsViewController(), animated: true)
     }
 
     @objc private func viewTripsTapped() {
