@@ -251,7 +251,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Mileage Pay";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Mileage Pay uses your location to measure the distance of your work trips.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Mileage Pay uses your location while a trip is running to measure how far you drive, so your company can pay you back for gas.";
+				INFOPLIST_FILE = "TravelReimbursement-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -277,7 +278,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Mileage Pay";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Mileage Pay uses your location to measure the distance of your work trips.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Mileage Pay uses your location while a trip is running to measure how far you drive, so your company can pay you back for gas.";
+				INFOPLIST_FILE = "TravelReimbursement-Info.plist";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

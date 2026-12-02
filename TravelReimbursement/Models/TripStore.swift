@@ -2,8 +2,9 @@
 //  TripStore.swift
 //  TravelReimbursement
 //
-//  Keeps the list of trips in memory. For Milestone 1 it is filled with
-//  hard-coded sample data; permanent storage comes in a later milestone.
+//  Keeps the employee's trips and saves them to a JSON file on the phone,
+//  so recorded trips are still there after the app is closed.
+//  The gas price and vehicle MPG settings are kept in UserDefaults.
 //
 
 import Foundation
@@ -12,14 +13,33 @@ final class TripStore {
 
     static let shared = TripStore()
 
-    /// Default values used when the employee starts a new trip.
-    var defaultGasPrice: Double = 4.89
-    var defaultVehicleMPG: Double = 28
+    private(set) var trips: [Trip] = []
 
-    private(set) var trips: [Trip]
+    private let fileURL: URL = FileManager.default
+        .urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("trips.json")
 
     private init() {
-        trips = TripStore.makeSampleTrips()
+        load()
+    }
+
+    // MARK: - Settings used to calculate new trips
+
+    private enum Keys {
+        static let gasPrice = "defaultGasPrice"
+        static let vehicleMPG = "defaultVehicleMPG"
+    }
+
+    /// Gas price in dollars per gallon applied to new trips.
+    var defaultGasPrice: Double {
+        get { UserDefaults.standard.object(forKey: Keys.gasPrice) as? Double ?? 4.89 }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.gasPrice) }
+    }
+
+    /// The employee's vehicle fuel economy applied to new trips.
+    var defaultVehicleMPG: Double {
+        get { UserDefaults.standard.object(forKey: Keys.vehicleMPG) as? Double ?? 28 }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.vehicleMPG) }
     }
 
     // MARK: - Summary values for the Home screen
@@ -54,59 +74,31 @@ final class TripStore {
         } else {
             trips.insert(trip, at: 0)
         }
+        writeToDisk()
     }
 
-    // MARK: - Sample data
-
-    private static func daysAgo(_ days: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
+    func delete(tripID: UUID) {
+        trips.removeAll { $0.id == tripID }
+        writeToDisk()
     }
 
-    private static func makeSampleTrips() -> [Trip] {
-        [
-            Trip(purpose: "Client meeting - Irvine",
-                 startLocation: "Fountain Valley Office",
-                 endLocation: "Irvine Spectrum",
-                 date: daysAgo(1),
-                 distanceMiles: 14.2,
-                 gasPricePerGallon: 4.89,
-                 vehicleMPG: 28,
-                 notes: "Quarterly review with client.",
-                 status: .pending),
-            Trip(purpose: "Supplier visit",
-                 startLocation: "Fountain Valley Office",
-                 endLocation: "Ontario Warehouse",
-                 date: daysAgo(3),
-                 distanceMiles: 46.8,
-                 gasPricePerGallon: 4.95,
-                 vehicleMPG: 28,
-                 notes: "Inspected incoming shipment.",
-                 status: .submitted),
-            Trip(purpose: "Trade show",
-                 startLocation: "Fountain Valley Office",
-                 endLocation: "Anaheim Convention Center",
-                 date: daysAgo(8),
-                 distanceMiles: 12.6,
-                 gasPricePerGallon: 4.79,
-                 vehicleMPG: 30,
-                 status: .paid),
-            Trip(purpose: "Training session",
-                 startLocation: "Home",
-                 endLocation: "Los Angeles Downtown",
-                 date: daysAgo(12),
-                 distanceMiles: 38.4,
-                 gasPricePerGallon: 4.99,
-                 vehicleMPG: 25,
-                 notes: "Full-day software training.",
-                 status: .paid),
-            Trip(purpose: "Bank deposit run",
-                 startLocation: "Fountain Valley Office",
-                 endLocation: "Huntington Beach Branch",
-                 date: daysAgo(15),
-                 distanceMiles: 6.3,
-                 gasPricePerGallon: 4.85,
-                 vehicleMPG: 28,
-                 status: .pending)
-        ]
+    // MARK: - Saving to disk
+
+    private func load() {
+        guard let data = try? Data(contentsOf: fileURL) else { return }
+        do {
+            trips = try JSONDecoder().decode([Trip].self, from: data)
+        } catch {
+            print("Could not read saved trips: \(error)")
+        }
+    }
+
+    private func writeToDisk() {
+        do {
+            let data = try JSONEncoder().encode(trips)
+            try data.write(to: fileURL, options: .atomic)
+        } catch {
+            print("Could not save trips: \(error)")
+        }
     }
 }
